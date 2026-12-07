@@ -1,19 +1,20 @@
 public class Random{
-  static long constante=0;
-  final static long multiplicador = 25214903917L;
-  final static long incremento=11;
-  long estado;
+  private static long constante=0;
+  private final static long multiplicador = 25214903917L;
+  private final static long incremento=11;
+  private long estado;
   
   public Random(){
     estado=estado();
   }
+  
   public Random(long semilla){ 
     if(semilla<0||semilla>(power(2,48)-1))
     throw new IllegalArgumentException("Introduce una semilla con valor entre 0 y 2^48-1");
     estado=semilla;
   }
   
-  public static long estado(){
+  private static long estado(){
     long semilla=System.nanoTime();
     semilla=semilla%power(2,48);
     if(semilla<0)
@@ -23,6 +24,7 @@ public class Random{
     constante=inicializadorEstado;
     return inicializadorEstado;
   }
+  
   public int random(int intervalo){
     int resultado=0;
     boolean candidatoValido;
@@ -39,7 +41,8 @@ public class Random{
       throw new IllegalArgumentException("Introduce un intervalo con valor entre 1 y 2^31-1"); 
     return resultado;
   }  
-  public static long overflowlessLong(long primero, long segundo, long incremento){
+  
+  private static long overflowlessLong(long primero, long segundo, long incremento){
     long resultado=(primero*segundo)%power(2,48);
     if(resultado<0)
       resultado=resultado+power(2,48);
@@ -47,7 +50,7 @@ public class Random{
     return resultado;
   }
 
-  public static long bits(long numero, int bitsOriginales, int nuevosBits){
+  private static long bits(long numero, int bitsOriginales, int nuevosBits){
     boolean [] numeroBin=binario(numero);
     boolean [] resultado=binario(0);
     for(int i =(bitsOriginales-nuevosBits);i<bitsOriginales;i++)
@@ -55,14 +58,14 @@ public class Random{
     return decimal(resultado);
   }
 
-  public static long power(int base, int exponente){
+  private static long power(int base, int exponente){
     long resultado=1;
     for(int i=1;i<=exponente;i++)
       resultado*=base;
     return resultado;
   }
   
-  public static long xor(long primero, long segundo){
+  private static long xor(long primero, long segundo){
     boolean [] n1 = binario(primero);
     boolean [] n2 = binario(segundo);
     boolean [] resultado = binario(0);
@@ -74,7 +77,7 @@ public class Random{
     return decimal(resultado);
   }
   
-  public static  boolean [] binario(long numero){
+  private static  boolean [] binario(long numero){
     boolean [] resultado = new boolean [48];
     for(int i=0;i<48;i++){
       if(numero%power(2,i+1)!=0){
@@ -86,7 +89,7 @@ public class Random{
     return resultado;
   }
   
-  public static long decimal(boolean [] binario){
+  private static long decimal(boolean [] binario){
     long resultado = 0;
     for(int i=0;i<48;i++){
       if(binario[i])
@@ -94,7 +97,4 @@ public class Random{
     }
     return resultado;
   }
-
 }
-
-

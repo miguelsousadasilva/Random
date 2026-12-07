@@ -31,14 +31,14 @@ public class tester{
         int a=0;
         int b=ra.random(6);
         int [][] dadoCombinaciones = new int [6][6];
-        for(int i =0; i<1000001;i++){
+        for(int i =0; i<1000000;i++){
             a=b;
             b=ra.random(6);
             dadoCombinaciones[a][b]++;
         }
         for(int i =0; i< 6;i++)
             for(int j =0; j< 6;j++)
-            System.out.println("segunda prueba combinacion"+ i +" "+ j + " "+dadoCombinaciones[i][j]);
+            System.out.println("tercera prueba combinacion"+ i +" "+ j + " "+dadoCombinaciones[i][j]);
         
     }
     public static int [] prueba4(int tiradas, int caras, Random ra){
@@ -79,4 +79,3 @@ public class tester{
         return acum;
     }
 }
-

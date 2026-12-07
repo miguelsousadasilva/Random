@@ -6,7 +6,7 @@ El proyecto incluye una segunda clase con pruebas de frecuencias individuales, p
 
 ## Dificultad percibida
 
-**14/20  ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱  profundidad 2/7 · conceptos 12/13**
+**15/20  ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱  profundidad 3/7 · conceptos 12/13**
 
 Puntuación autopercibida de 1 a 20. La asigno yo según mi nivel en el momento de hacer el proyecto, así que no es una medida objetiva: el mismo proyecto me puntuaría distinto en otro momento. Se compone de dos partes:
 

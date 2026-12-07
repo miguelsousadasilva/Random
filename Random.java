@@ -1,6 +1,6 @@
 public class Random{
   static long constante=0;
-  final static long multiplicador=25214903917;
+  final static long multiplicador = 25214903917L;
   final static long incremento=11;
   long estado;
   

@@ -1,8 +1,11 @@
 public class tester{
     public static void main(String[]args){
-       //prueba1();
-       //prueba2();
-       prueba5();
+        Random ra= new Random(0);
+        prueba1();
+        prueba2();
+        prueba3();
+        prueba4(1000000,6,ra);
+        prueba5();
     }
     public static void prueba1(){
         Random ra= new Random(0);

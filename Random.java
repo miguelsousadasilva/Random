@@ -1,7 +1,7 @@
 public class Random{
   static long constante=0;
-  final static long multiplicador=40001;
-  final static long incremento=1;
+  final static long multiplicador=25214903917;
+  final static long incremento=11;
   long estado;
   
   public Random(){
@@ -36,7 +36,7 @@ public class Random{
         estado=overflowlessLong(estado,multiplicador,incremento);  
       }while(!candidatoValido);
     }else
-      throw new IllegalArgumentException("Introduce una intervalo con valor entre 1 y 2^31-1"); 
+      throw new IllegalArgumentException("Introduce un intervalo con valor entre 1 y 2^31-1"); 
     return resultado;
   }  
   public static long overflowlessLong(long primero, long segundo, long incremento){

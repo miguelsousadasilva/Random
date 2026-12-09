@@ -11,7 +11,7 @@ El proyecto incluye una segunda clase con pruebas de frecuencias individuales, p
 Puntuación autopercibida de 1 a 20. La asigno yo según mi nivel en el momento de hacer el proyecto, así que no es una medida objetiva: el mismo proyecto me puntuaría distinto en otro momento. Se compone de dos partes:
 
 │ **Profundidad (de 1 a 7):** la extensión del trabajo, es decir, cuánto hay que construir. Todo proyecto tiene algo de extensión, por lo que el mínimo es 1. El 7 es la mayor extensión de trabajo que puedo abarcar en el momento en que lo hago.  
-│ **Conceptos (de 0 a 13):** la distancia entre lo que sé y lo que necesito para hacer el proyecto. Valoro el conjunto de conceptos necesarios según lo lejos que están de mi nivel actual. Un concepto que ya domino y sé aplicar al instante cuenta 0. Un concepto que no conozco nunca cuenta 0 y suelen partir del 5, aunque sea obvio, tengo que alcanzarlo, y la puntuación sube cuanto más lejos está. El 13 representa conceptos que no puedo alcanzar con mi nivel, algo que impediría terminar el proyecto, así que un proyecto terminado nunca llega a esa puntuación.
+│ **Conceptos (de 0 a 13):** la distancia entre lo que sé y lo que necesito para hacer el proyecto. Valoro el conjunto de conceptos necesarios según lo lejos que están de mi nivel actual. Un concepto que ya domino y sé aplicar al instante cuenta 0. Un concepto que no conozco nunca cuenta 0 y suele partir de 5, aunque sea obvio, porque tengo que alcanzarlo, y la puntuación sube cuanto más lejos está. El 13 representa conceptos que no puedo alcanzar con mi nivel, algo que impediría terminar el proyecto, así que un proyecto terminado nunca llega a esa puntuación.
 
 ## Cómo se utiliza
 
@@ -170,7 +170,7 @@ A partir de las frecuencias obtenidas en las tres primeras pruebas, se ha calcul
 | Parejas no solapadas | 1000000 | 36 | 23,479208 |
 | Parejas solapadas | 1000000 | 36 | 28,418048 |
 
-Estos valores se han calculado posteriormente con ayuda de ChatGPT a partir de los resultados reales del programa. La clase `tester` todavía no realiza automáticamente este análisis sobre las tres pruebas.
+Estos valores se han calculado posteriormente con ayuda de IA a partir de los resultados reales del programa. La clase `tester` todavía no realiza automáticamente este análisis sobre las tres pruebas.
 
 Para las dos primeras pruebas se pueden utilizar como referencia los valores críticos de la distribución chi-cuadrado, bajo la hipótesis de que las observaciones son independientes y las categorías equiprobables.
 
@@ -183,7 +183,7 @@ En ambos casos, el chi-cuadrado obtenido es inferior al valor crítico y el valo
 
 En la prueba de parejas solapadas no se aplica directamente esta interpretación, ya que las parejas comparten observaciones y no pueden tratarse como muestras independientes.
 
-Los resultados son favorables como primera aproximación al comportamiento estadístico del generador, pero no permiten garantizar su calidad general ni descartar la existencia de otros patrones o dependencias.
+Los resultados son favorables como primera aproximación al comportamiento estadístico del generador, pero no permiten garantizar su calidad general ni descartar la existencia de otros patrones o dependencias. De hecho, comprobaciones posteriores con intervalos que son potencia de 2 han detectado ciclos cortos que estas pruebas no ven (consultar el apartado de limitaciones).
 
 ### Comprobación tras la encapsulación
 
@@ -402,6 +402,8 @@ Para generar los números que devuelve el programa, se utilizan únicamente los 
 El método `bits` convierte el estado a binario, selecciona las posiciones correspondientes y devuelve su valor decimal.
 
 Los 17 bits inferiores no se eliminan del estado interno, ya que también intervienen en sus siguientes transformaciones.
+
+Esto reduce el problema, pero no lo elimina por completo. Al calcular el resto del candidato entre el intervalo, el resultado vuelve a depender de los bits más bajos de esos 31 bits, que son los bits 17 y siguientes del estado y también tienen ciclos mucho más cortos que el estado completo: el bit 17 se repite cada 2¹⁸ llamadas. Con intervalos que son potencia de 2, el resultado depende solo de esos bits, y con intervalos pares la paridad del resultado los refleja. Para las potencias de 2, `java.util.Random` evita este caso repartiendo el rango con la parte alta del candidato en lugar de con el resto.
 
 ### Sesgo del módulo y muestreo por rechazo
 
@@ -644,6 +646,8 @@ Los métodos `prueba4` y `chicuadrado` devuelven sus resultados sin escribir por
 
 ### Generador
 
+│ Con intervalos que son potencia de 2 (2, 4, 8, 16...), el resultado depende solo de los bits más bajos de los 31 seleccionados y la secuencia se repite mucho antes que el ciclo del estado: cada 262 144 llamadas con `random(2)`, cada 524 288 con `random(4)`, cada 1 048 576 con `random(8)` y cada 2 097 152 con `random(16)`. Con intervalos pares, la paridad del resultado también se repite cada 262 144 llamadas.  
+│ El primer valor devuelto se calcula directamente a partir del estado inicial, sin mezclar antes la semilla ni avanzar el estado. Con cualquier semilla personalizada menor que 2¹⁷ (131 072), el primer valor es siempre 0, sea cual sea el intervalo.  
 │ Las constantes definitivas se han elegido tomando como referencia las utilizadas por Java, no mediante una búsqueda experimental propia.  
 │ Las conversiones binarias mediante arrays y el cálculo repetido de potencias son menos eficientes que utilizar los operadores binarios de Java.  
 │ El método `random` vuelve a calcular el límite de aceptación cada vez que se genera un candidato, aunque este límite no cambia durante la petición.  
@@ -663,7 +667,8 @@ Los métodos `prueba4` y `chicuadrado` devuelven sus resultados sin escribir por
 │ Se podrían repetir las pruebas utilizando distintas semillas, intervalos y tamaños de muestra.  
 │ Se podría automatizar la evaluación y búsqueda de multiplicadores e incrementos que cumplan las condiciones del teorema de Hull-Dobell.  
 │ El multiplicador y el incremento son atributos privados, estáticos y finales. Para poder evaluar distintas configuraciones desde un mismo programa habría que adaptar la arquitectura del generador.  
-│ Falta comparar la calidad estadística y el rendimiento con `java.util.Random`.  
+│ Las pruebas actuales (un dado de seis caras y parejas de números) no detectan los ciclos cortos de los intervalos que son potencia de 2. Sí los detectan comparar `random(2)` con lo que se obtiene 262 144 llamadas después, o analizar grupos de varios valores con categorías potencia de 2, como grupos de 8 valores con 4 categorías.  
+│ Falta comparar la calidad estadística y el rendimiento con `java.util.Random`. En una comprobación realizada con ayuda de IA sobre este código, con las mismas constantes que Java y la semilla ajustada, la secuencia para intervalos que no son potencia de 2 coincidió con la de `java.util.Random` desplazada un paso. Falta incorporar esa comprobación al proyecto.  
 │ El método `chicuadrado` no valida arrays vacíos, frecuencias negativas, ausencia de observaciones ni posibles desbordamientos al sumar las frecuencias.  
 │ Faltan pruebas automáticas de reproducibilidad, independencia del estado de los objetos, validación de parámetros y casos límite.
 
@@ -792,9 +797,9 @@ Respecto al evaluador estadístico, considero que es una posible continuación i
 
 Por ello he decidido dar por terminado el proyecto en este punto y dejar el desarrollo completo del evaluador como una ampliación futura.
 
-### Metodología de aprendizaje y uso de inteligencia artificial
+### Metodología de aprendizaje y uso de IA
 
-Utilizo ChatGPT como herramienta de aprendizaje y orientación durante el desarrollo de este proyecto.
+Utilizo IA generativa como herramienta de aprendizaje y orientación durante el desarrollo de este proyecto.
 
 Su función consiste en proporcionarme los requisitos del programa y explicarme los conceptos teóricos necesarios para que posteriormente pueda aplicarlos por mi cuenta.
 
@@ -804,9 +809,11 @@ Cuando me encuentro atascado en una fase avanzada del proyecto, le proporciono m
 
 En este proyecto, una parte importante del proceso de aprendizaje ha consistido en comprender los fundamentos matemáticos y computacionales del generador antes de trasladarlos a Java.
 
-El objetivo de esta metodología es desarrollar mi autonomía, razonamiento lógico y capacidad de resolución de problemas, utilizando la inteligencia artificial como herramienta educativa y no como sustituto de la programación.
+El objetivo de esta metodología es desarrollar mi autonomía, razonamiento lógico y capacidad de resolución de problemas, utilizando IA como herramienta educativa y no como sustituto de la programación.
 
-**Sobre la redacción de este README.** Las explicaciones técnicas del código se basan en el propio código del proyecto, y para redactarlas se ha utilizado ChatGPT, que elaboró el borrador inicial a partir de mi código y de las conversaciones mantenidas durante su desarrollo. Las aportaciones personales, como las decisiones de implementación, las dificultades y las reflexiones, son mías y nacen de mi experiencia durante el desarrollo. Los cálculos estadísticos adicionales incluidos en el análisis de los resultados se han realizado con ayuda de ChatGPT a partir de las frecuencias obtenidas por mi programa.
+**Sobre la redacción de este README.** Las explicaciones técnicas del código se basan en el propio código del proyecto, y para redactarlas se ha utilizado IA, que elaboró el borrador inicial a partir de mi código y de las conversaciones mantenidas durante su desarrollo. Las aportaciones personales, como las decisiones de implementación, las dificultades y las reflexiones, son mías y nacen de mi experiencia durante el desarrollo. Los cálculos estadísticos adicionales incluidos en el análisis de los resultados se han realizado con ayuda de IA a partir de las frecuencias obtenidas por mi programa.
+
+**Modelos utilizado:** Claude (Sonnet 5.5) y ChatGPT (GPT-6.2 y GPT-6).
 
 ## Autor
 
